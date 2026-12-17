@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>Nove</RootNamespace>
+    <AssemblyName>Nove</AssemblyName>
+    <LangVersion>7.3</LangVersion>
+    <StartupObject>Nove.Program</StartupObject>
+    <Title>Nove - Luxury &amp; Lifestyle Product Marketplace</Title>
+    <Product>Nove</Product>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Configuration" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Database\*.sql" />
+  </ItemGroup>
+
+</Project>
