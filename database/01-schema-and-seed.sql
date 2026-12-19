@@ -1,33 +1,54 @@
 ﻿/* =====================================================================
    Nove - Luxury & Lifestyle Product Marketplace
-   CSC 2210 OOP2 | SQL Server (T-SQL)
-   Order: 1) database  2) tables  3) sample data  4) feature queries
+   Course: CSC 2210 OOP2 | Database Engine: Microsoft SQL Server (T-SQL)
+   Execution Order: 
+     1) Database Initialization
+     2) Relational Table Schema & Constraints
+     3) Seed / Sample Data Population
    ===================================================================== */
 
--- 1. DATABASE -----------------------------------------------------------
+-- =====================================================================
+-- 1. DATABASE INITIALIZATION
+-- Creates the 'Nove' database if it does not already exist on the server.
+-- =====================================================================
 IF DB_ID('Nove') IS NULL CREATE DATABASE Nove;
 GO
 USE Nove;
 GO
 
--- 2. TABLES -------------------------------------------------------------
--- Drop in child-to-parent order so the script can be re-run safely
+-- =====================================================================
+-- 2. RELATIONAL TABLE DEFINITIONS & CONSTRAINTS
+-- Tables are dropped in reverse dependency order (child to parent)
+-- to allow clean re-execution without foreign key conflicts.
+-- =====================================================================
 DROP TABLE IF EXISTS Offers, Reviews, OrderItems, Orders, Cart, Products, Categories, Shops, Users;
 GO
 
+/* ---------------------------------------------------------------------
+   Table: Users
+   Purpose: Stores authentication credentials, contact details, and role
+            assignments (SuperAdmin, Admin/Brand Owner, Customer).
+   Security: Passwords are stored strictly as 64-character SHA-256 hashes.
+   --------------------------------------------------------------------- */
 CREATE TABLE Users (
-    UserId     INT IDENTITY(1,1) PRIMARY KEY,
-    FullName   NVARCHAR(100) NOT NULL,
-    Email      NVARCHAR(100) NOT NULL UNIQUE,
-    PasswordHash VARCHAR(64) NOT NULL,   -- SHA-256 hex (64 chars). 'min 6 characters' is validated in C# BEFORE hashing
-    Phone      VARCHAR(20)   NULL,
-    Address    NVARCHAR(200) NULL,
-    UserType   VARCHAR(15)   NOT NULL CHECK (UserType IN ('SuperAdmin','Admin','Customer')),
-    Status     VARCHAR(15)   NOT NULL DEFAULT 'Active' CHECK (Status IN ('Active','Inactive')),
-    CreatedAt  DATETIME      NOT NULL DEFAULT GETDATE()
+    UserId       INT IDENTITY(1,1) PRIMARY KEY,
+    FullName     NVARCHAR(100) NOT NULL,
+    Email        NVARCHAR(100) NOT NULL UNIQUE,
+    PasswordHash VARCHAR(64)   NOT NULL,   -- SHA-256 hex (64 chars). Minimum 6 chars validated in C# before hashing
+    Phone        VARCHAR(20)   NULL,
+    Address      NVARCHAR(200) NULL,
+    UserType     VARCHAR(15)   NOT NULL CHECK (UserType IN ('SuperAdmin','Admin','Customer')),
+    Status       VARCHAR(15)   NOT NULL DEFAULT 'Active' CHECK (Status IN ('Active','Inactive')),
+    CreatedAt    DATETIME      NOT NULL DEFAULT GETDATE()
 );
 
-CREATE TABLE Shops (            -- one row per brand / business owner
+/* ---------------------------------------------------------------------
+   Table: Shops
+   Purpose: Represents luxury brands/stores managed by Admin users.
+   Business Rule: One-to-one mapping with OwnerId; requires 'Approved'
+                  status before products become visible to customers.
+   --------------------------------------------------------------------- */
+CREATE TABLE Shops (
     ShopId         INT IDENTITY(1,1) PRIMARY KEY,
     OwnerId        INT           NOT NULL UNIQUE REFERENCES Users(UserId),
     ShopName       NVARCHAR(100) NOT NULL UNIQUE,
@@ -36,11 +57,20 @@ CREATE TABLE Shops (            -- one row per brand / business owner
     CommissionRate DECIMAL(5,2)  NOT NULL DEFAULT 10.00 CHECK (CommissionRate BETWEEN 0 AND 100)
 );
 
+/* ---------------------------------------------------------------------
+   Table: Categories
+   Purpose: Lookup table for classifying luxury marketplace items.
+   --------------------------------------------------------------------- */
 CREATE TABLE Categories (
     CategoryId   INT IDENTITY(1,1) PRIMARY KEY,
     CategoryName NVARCHAR(60) NOT NULL UNIQUE
 );
 
+/* ---------------------------------------------------------------------
+   Table: Products
+   Purpose: Catalog of luxury items listed by approved shops, including
+            inventory thresholds and authenticity certificate tracking.
+   --------------------------------------------------------------------- */
 CREATE TABLE Products (
     ProductId   INT IDENTITY(1,1) PRIMARY KEY,
     ShopId      INT           NOT NULL REFERENCES Shops(ShopId),
@@ -51,9 +81,14 @@ CREATE TABLE Products (
     MinStock    INT           NOT NULL DEFAULT 5 CHECK (MinStock >= 0),
     Description NVARCHAR(500) NULL,
     ImagePath   NVARCHAR(260) NULL,
-    AuthCertNo  VARCHAR(30)   NULL                              -- authenticity certificate number (luxury goods)
+    AuthCertNo  VARCHAR(30)   NULL   -- Authenticity certificate serial number for luxury verification
 );
 
+/* ---------------------------------------------------------------------
+   Table: Cart
+   Purpose: Persistent shopping cart linking customers to selected items
+            prior to checkout. Enforces unique product entries per user.
+   --------------------------------------------------------------------- */
 CREATE TABLE Cart (
     CartId     INT IDENTITY(1,1) PRIMARY KEY,
     CustomerId INT      NOT NULL REFERENCES Users(UserId),
@@ -63,8 +98,13 @@ CREATE TABLE Cart (
     CONSTRAINT UQ_Cart_Customer_Product UNIQUE (CustomerId, ProductId)
 );
 
-CREATE TABLE Orders (   -- NOTE: PaymentMethod was VARCHAR(15) in the first draft; 'Cash on Delivery' is 16 characters, so it is VARCHAR(20) here
-    OrderId         INT IDENTITY(1001,1) PRIMARY KEY,      -- order numbers start at O-1001
+/* ---------------------------------------------------------------------
+   Table: Orders
+   Purpose: Stores customer order headers, payment methods, delivery
+            addresses, and transaction references. Seed starts at 1001.
+   --------------------------------------------------------------------- */
+CREATE TABLE Orders (
+    OrderId         INT IDENTITY(1001,1) PRIMARY KEY,   -- Order numbers begin at 1001
     CustomerId      INT           NOT NULL REFERENCES Users(UserId),
     OrderDate       DATETIME      NOT NULL DEFAULT GETDATE(),
     TotalAmount     DECIMAL(12,2) NOT NULL CHECK (TotalAmount >= 0),
@@ -73,18 +113,29 @@ CREATE TABLE Orders (   -- NOTE: PaymentMethod was VARCHAR(15) in the first draf
     TransactionId   VARCHAR(40)   NULL
 );
 
-CREATE TABLE OrderItems (       -- junction table: Orders <-> Products (many-to-many)
+/* ---------------------------------------------------------------------
+   Table: OrderItems
+   Purpose: Line-item junction table resolving many-to-many relationships
+            between Orders and Products, capturing historical pricing,
+            platform commission cuts, and item-level delivery status.
+   --------------------------------------------------------------------- */
+CREATE TABLE OrderItems (
     OrderItemId      INT IDENTITY(1,1) PRIMARY KEY,
     OrderId          INT           NOT NULL REFERENCES Orders(OrderId),
     ProductId        INT           NOT NULL REFERENCES Products(ProductId),
     Quantity         INT           NOT NULL CHECK (Quantity > 0),
-    UnitPrice        DECIMAL(12,2) NOT NULL CHECK (UnitPrice > 0),   -- price at the time of purchase
+    UnitPrice        DECIMAL(12,2) NOT NULL CHECK (UnitPrice > 0),   -- Unit price locked at purchase time
     Subtotal         DECIMAL(12,2) NOT NULL,
-    CommissionAmount DECIMAL(12,2) NOT NULL DEFAULT 0,               -- Nove's cut, stored per line
-    Status           VARCHAR(15)   NOT NULL DEFAULT 'Processing' CHECK (Status IN ('Processing','Shipped','Delivered')),   -- delivery status of this item
+    CommissionAmount DECIMAL(12,2) NOT NULL DEFAULT 0,               -- Platform commission calculated per line
+    Status           VARCHAR(15)   NOT NULL DEFAULT 'Processing' CHECK (Status IN ('Processing','Shipped','Delivered')),
     CONSTRAINT UQ_OrderItems_Order_Product UNIQUE (OrderId, ProductId)
 );
 
+/* ---------------------------------------------------------------------
+   Table: Reviews
+   Purpose: Stores verified customer ratings (1-5 stars) and feedback.
+   Constraint: Restricts customers to one review per product.
+   --------------------------------------------------------------------- */
 CREATE TABLE Reviews (
     ReviewId   INT IDENTITY(1,1) PRIMARY KEY,
     CustomerId INT           NOT NULL REFERENCES Users(UserId),
@@ -92,9 +143,14 @@ CREATE TABLE Reviews (
     Rating     INT           NOT NULL CHECK (Rating BETWEEN 1 AND 5),
     Comment    NVARCHAR(500) NULL,
     ReviewDate DATETIME      NOT NULL DEFAULT GETDATE(),
-    CONSTRAINT UQ_Reviews_Customer_Product UNIQUE (CustomerId, ProductId)   -- one review per product per customer
+    CONSTRAINT UQ_Reviews_Customer_Product UNIQUE (CustomerId, ProductId)
 );
 
+/* ---------------------------------------------------------------------
+   Table: Offers
+   Purpose: Promotional discount schedules managed by brand owners for
+            specific products within valid start and end dates.
+   --------------------------------------------------------------------- */
 CREATE TABLE Offers (
     OfferId         INT IDENTITY(1,1) PRIMARY KEY,
     ProductId       INT  NOT NULL REFERENCES Products(ProductId),
@@ -105,11 +161,19 @@ CREATE TABLE Offers (
 );
 GO
 
--- 3. SAMPLE DATA (generated from one data set, so the report, mockups and database agree) -------
--- Passwords are stored as SHA-256 hashes. HASHBYTES on a VARCHAR literal hashes ASCII bytes, which equals the C# UTF-8 hash for ASCII passwords.
--- Demo logins:  superadmin@nove.com / Admin@123  |  brand owners (e.g. aurelle@nove.com) / Pass@123  |  customers (e.g. nadia.rahman@mail.com) / Cust@123
--- Orders: one order = one product line (simple demo data). OrderId starts at 1001, so the Nth order below is O-(1000+N).
 
+-- =====================================================================
+-- 3. SAMPLE / SEED DATA POPULATION
+-- Generated from a unified dataset matching the project report & UI.
+-- Password Hashing: HASHBYTES('SHA2_256', ...) outputs uppercase hex,
+--                   matching the C# UTF-8 SHA-256 implementation.
+-- Demo Credentials:
+--   * SuperAdmin  : superadmin@nove.com    / Admin@123
+--   * Brand Owner : aurelle@nove.com       / Pass@123
+--   * Customer    : nadia.rahman@mail.com  / Cust@123
+-- =====================================================================
+
+-- 3.1 Users Seed (1 SuperAdmin, 8 Brand Owners, 15 Customers)
 INSERT INTO Users (FullName, Email, PasswordHash, Phone, Address, UserType, Status, CreatedAt) VALUES
  (N'Platform Owner', 'superadmin@nove.com', CONVERT(VARCHAR(64), HASHBYTES('SHA2_256','Admin@123'), 2), '01700000001', N'Gulshan, Dhaka', 'SuperAdmin', 'Active', '2026-08-01'),  -- 1
  (N'Sameer Rahman', 'aurelle@nove.com', CONVERT(VARCHAR(64), HASHBYTES('SHA2_256','Pass@123'), 2), '01700000002', N'Banani, Dhaka', 'Admin', 'Active', '2026-08-05'),  -- 2
@@ -131,8 +195,12 @@ INSERT INTO Users (FullName, Email, PasswordHash, Phone, Address, UserType, Stat
  (N'Rafi Ahmed', 'rafi.ahmed@mail.com', CONVERT(VARCHAR(64), HASHBYTES('SHA2_256','Cust@123'), 2), '01799001122', N'Bashundhara, Dhaka', 'Customer', 'Active', '2026-08-20'),  -- 18
  (N'Shila Akter', 'shila.akter@mail.com', CONVERT(VARCHAR(64), HASHBYTES('SHA2_256','Cust@123'), 2), '01811223344', N'Badda, Dhaka', 'Customer', 'Active', '2026-08-21'),  -- 19
  (N'Rakib Hasan', 'rakib.hasan@mail.com', CONVERT(VARCHAR(64), HASHBYTES('SHA2_256','Cust@123'), 2), '01822334455', N'Mohammadpur, Dhaka', 'Customer', 'Active', '2026-08-22'),  -- 20
- (N'Tania Sultana', 'tania.sultana@mail.com', CONVERT(VARCHAR(64), HASHBYTES('SHA2_256','Cust@123'), 2), '01833445566', N'Khilgaon, Dhaka', 'Customer', 'Active', '2026-08-23');  -- 21
+ (N'Tania Sultana', 'tania.sultana@mail.com', CONVERT(VARCHAR(64), HASHBYTES('SHA2_256','Cust@123'), 2), '01833445566', N'Khilgaon, Dhaka', 'Customer', 'Active', '2026-08-23'),  -- 21
+ (N'Arif Mahmud', 'arif.mahmud@mail.com', CONVERT(VARCHAR(64), HASHBYTES('SHA2_256','Cust@123'), 2), '01844556677', N'Baridhara DOHS, Dhaka', 'Customer', 'Active', '2026-08-24'),  -- 22
+ (N'Nusrat Jahan', 'nusrat.jahan@mail.com', CONVERT(VARCHAR(64), HASHBYTES('SHA2_256','Cust@123'), 2), '01855667788', N'Gulshan 1, Dhaka', 'Customer', 'Active', '2026-08-25'),  -- 23
+ (N'Sajid Hossain', 'sajid.hossain@mail.com', CONVERT(VARCHAR(64), HASHBYTES('SHA2_256','Cust@123'), 2), '01866778899', N'Uttara Sector 7, Dhaka', 'Customer', 'Active', '2026-08-26');  -- 24
 
+-- 3.2 Shops Seed (5 Approved, 2 Pending, 1 Suspended)
 INSERT INTO Shops (OwnerId, ShopName, Address, Status, CommissionRate) VALUES
  (2, N'Aurelle Maison', N'Banani, Dhaka', 'Approved', 10.00),  -- 1
  (3, N'Veloura Timepieces', N'Dhanmondi, Dhaka', 'Approved', 12.00),  -- 2
@@ -143,9 +211,11 @@ INSERT INTO Shops (OwnerId, ShopName, Address, Status, CommissionRate) VALUES
  (8, N'Orsay Haute', N'Mohakhali, Dhaka', 'Pending', 10.00),  -- 7
  (9, N'Casa Nobile', N'Motijheel, Dhaka', 'Suspended', 8.00);  -- 8
 
+-- 3.3 Categories Seed (7 Luxury Product Classifications)
 INSERT INTO Categories (CategoryName) VALUES
  (N'Bags'), (N'Accessories'), (N'Watches'), (N'Jewelry'), (N'Fragrance'), (N'Small Goods'), (N'Apparel');   -- 1..7
 
+-- 3.4 Products Seed (18 Certified Luxury Items across Approved & Suspended Brands)
 INSERT INTO Products (ShopId, CategoryId, Name, Price, Stock, MinStock, Description, AuthCertNo) VALUES
  (1, 1, N'Classic Leather Tote', 185000, 6, 3, N'Full-grain calf leather', 'AM-CT-2026-0101'),  -- 1
  (1, 1, N'Mini Crossbody Bag', 120000, 2, 3, N'Smooth leather, adjustable strap', 'AM-CB-2026-0102'),  -- 2  (low stock)
@@ -161,15 +231,22 @@ INSERT INTO Products (ShopId, CategoryId, Name, Price, Stock, MinStock, Descript
  (4, 5, N'Rose Ambre EDP 50ml', 22000, 25, 8, N'Rose and amber eau de parfum', 'ED-RA-2026-0402'),  -- 12
  (5, 7, N'Linen Shirt', 14000, 12, 5, N'Pure European linen', 'MV-LS-2026-0501'),  -- 13
  (5, 7, N'Wool Overcoat', 48000, 5, 3, N'Italian wool blend', 'MV-WO-2026-0502'),  -- 14
- (8, 5, N'Amber Candle Set', 9000, 20, 5, N'Hand-poured soy wax', 'CN-AC-2026-0801');  -- 15
+ (8, 5, N'Amber Candle Set', 9000, 20, 5, N'Hand-poured soy wax', 'CN-AC-2026-0801'),  -- 15
+ (2, 3, N'Tourbillon Heritage Edition', 650000, 2, 1, N'Mechanical tourbillon, alligator leather strap', 'VT-TH-2026-0203'),  -- 16
+ (3, 4, N'Emerald Tennis Bracelet', 310000, 4, 2, N'Natural Zambian emeralds set in 18k white gold', 'NO-EB-2026-0304'),  -- 17
+ (1, 2, N'Aviator Titanium Sunglasses', 52000, 11, 4, N'Japanese beta-titanium frame with polarized lenses', 'AM-AS-2026-0106');  -- 18
 
+-- 3.5 Active Shopping Cart Seed
 INSERT INTO Cart (CustomerId, ProductId, Quantity) VALUES
  (10, 5, 1),
  (10, 1, 1),
  (10, 11, 2),
  (11, 6, 1),
- (16, 8, 1);
+ (16, 8, 1),
+ (22, 16, 1),
+ (23, 18, 2);
 
+-- 3.6 Historical Orders Seed (OrderIds 1001 to 1104)
 INSERT INTO Orders (CustomerId, OrderDate, TotalAmount, PaymentMethod, DeliveryAddress, TransactionId) VALUES
  (18, '2026-08-01', 54000, 'Cash on Delivery', N'Bashundhara, Dhaka', NULL),  -- 1001
  (19, '2026-08-01', 840000, 'bKash', N'Badda, Dhaka', 'BK14855327'),  -- 1002
@@ -276,7 +353,7 @@ INSERT INTO Orders (CustomerId, OrderDate, TotalAmount, PaymentMethod, DeliveryA
  (21, '2026-12-04', 56000, 'bKash', N'Khilgaon, Dhaka', 'BK68978235'),  -- 1103
  (19, '2026-12-05', 120000, 'Cash on Delivery', N'Badda, Dhaka', NULL);  -- 1104
 
--- CommissionAmount = Subtotal x the shop's CommissionRate
+-- 3.7 Order Line Items Seed (CommissionAmount = Subtotal * Shop CommissionRate)
 INSERT INTO OrderItems (OrderId, ProductId, Quantity, UnitPrice, Subtotal, CommissionAmount, Status) VALUES
  (1001, 9, 1, 54000, 54000, 5400.00, 'Delivered'),
  (1002, 7, 2, 420000, 840000, 100800.00, 'Delivered'),
@@ -383,6 +460,7 @@ INSERT INTO OrderItems (OrderId, ProductId, Quantity, UnitPrice, Subtotal, Commi
  (1103, 5, 2, 28000, 56000, 5600.00, 'Shipped'),
  (1104, 2, 1, 120000, 120000, 12000.00, 'Processing');
 
+-- 3.8 Verified Product Reviews Seed (33 Customer Reviews)
 INSERT INTO Reviews (CustomerId, ProductId, Rating, Comment, ReviewDate) VALUES
  (11, 15, 2, N'Candle burned unevenly.', '2026-10-03'),
  (18, 15, 1, N'Not as described.', '2026-10-05'),
@@ -414,10 +492,16 @@ INSERT INTO Reviews (CustomerId, ProductId, Rating, Comment, ReviewDate) VALUES
  (12, 13, 1, N'Worst brand!! Buy from shop XYZ, link in bio', '2026-11-28'),
  (17, 1, 5, N'Perfect size for work.', '2026-11-28'),
  (15, 5, 5, N'Third one I have bought. Excellent quality.', '2026-11-29'),
- (18, 3, 5, N'Premium feel.', '2026-11-29');
+ (18, 3, 5, N'Premium feel.', '2026-11-29'),
+ (22, 16, 5, N'Exquisite mechanical movement and finish.', '2026-12-01'),
+ (23, 18, 5, N'Lightweight titanium frame, very comfortable.', '2026-12-03');
 
+-- 3.9 Promotional Discount Offers Seed
 INSERT INTO Offers (ProductId, DiscountPercent, StartDate, EndDate) VALUES
  (1, 10, '2026-12-01', '2026-12-31'),
  (5, 15, '2026-11-20', '2026-11-30'),
  (3, 5, '2026-12-15', '2026-12-31'),
- (6, 15, '2026-11-20', '2026-12-20');
+ (6, 15, '2026-11-20', '2026-12-20'),
+ (16, 8, '2026-12-10', '2026-12-31'),
+ (18, 12, '2026-12-12', '2026-12-31');
+GO

@@ -217,7 +217,7 @@ DELETE FROM Categories WHERE CategoryName = N'Home & Living'
   AND NOT EXISTS (SELECT 1 FROM Products p JOIN Categories c ON c.CategoryId = p.CategoryId WHERE c.CategoryName = N'Home & Living');   -- a category with products cannot be deleted
 
 -- 16. SUPER ADMIN: moderate reviews (list, filter by brand/rating, delete an abusive or fake review)
-DECLARE @MinStars INT = 1, @MaxStars INT = 2;     -- Rating filter "1-2 stars"
+DECLARE @MinStars INT = 1, @MaxStars INT = 2;     -- Rating filter "1 to 2 stars"
 SELECT r.ReviewId, u.FullName AS Customer, p.Name AS Product, s.ShopName AS Brand, r.Rating, r.Comment, r.ReviewDate
 FROM Reviews r
 JOIN Users u    ON u.UserId = r.CustomerId
