@@ -100,13 +100,7 @@ flowchart LR
 | Interfaces | `IRepository`, `IPricingPolicy` (implemented by `OfferAwarePricing`), `IPasswordHasher` |
 | Encapsulation | Model classes with validated properties |
 
-A longer explanation for the viva is in [`docs/oop-explanation.md`](docs/oop-explanation.md).
-
-## UI Navigation Diagram
-
-![UI navigation diagram](docs/diagrams/ui-navigation.png)
-
-The editable source is [`docs/diagrams/ui-navigation-mockups.drawio`](docs/diagrams/ui-navigation-mockups.drawio).
+A longer explanation is in [`docs/oop-explanation.md`](docs/oop-explanation.md).
 
 ## Database
 
