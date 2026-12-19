@@ -106,7 +106,7 @@ A longer explanation is in [`docs/oop-explanation.md`](docs/oop-explanation.md).
 
 The database `Nove` has **9 tables**: `Users`, `Shops`, `Categories`, `Products`, `Cart`, `Orders`, `OrderItems`, `Reviews`, `Offers`.
 
-![SQL schema diagram](docs/diagrams/sql-schema.png)
+![SQL schema diagram](docs/diagrams/sql-schema-diagram.png)
 
 The editable source is [`docs/diagrams/sql-schema-diagram.drawio`](docs/diagrams/sql-schema-diagram.drawio).
 
