@@ -160,6 +160,10 @@ HAVING AVG(CAST(r.Rating AS DECIMAL(3,2))) < 2.5;
 |---|---|
 | ![Sales report](docs/screenshots/05-sales-report.png) | ![Moderate reviews](docs/screenshots/06-moderate-reviews.png) |
 
+| All users | Manage categories |
+|---|---|
+| ![All users](docs/screenshots/19-all-users.png) | ![Manage categories](docs/screenshots/20-manage-categories.png) |
+
 ### Admin (brand owner)
 
 | Admin dashboard | Product management |
@@ -174,6 +178,10 @@ HAVING AVG(CAST(r.Rating AS DECIMAL(3,2))) < 2.5;
 |---|---|
 | ![Manage offers](docs/screenshots/11-manage-offers.png) | ![Sales and earnings](docs/screenshots/12-sales-earnings.png) |
 
+| Product reviews | My profile |
+|---|---|
+| ![Product reviews](docs/screenshots/22-admin-product-reviews.png) | ![Admin profile](docs/screenshots/23-admin-my-profiles.png) |
+
 ### Customer
 
 | Browse and filter | Product details |
@@ -187,6 +195,10 @@ HAVING AVG(CAST(r.Rating AS DECIMAL(3,2))) < 2.5;
 | Invoice | Order history |
 |---|---|
 | ![Invoice](docs/screenshots/17-invoice.png) | ![Order history](docs/screenshots/18-order-history.png) |
+
+| My profile |
+|---|
+| ![Customer profile](docs/screenshots/21-customer-my-profile.png) |
 
 ## User Flow
 
