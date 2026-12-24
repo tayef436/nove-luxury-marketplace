@@ -1,3 +1,5 @@
+﻿using Nove.Controls;
+using System.Drawing;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -15,7 +17,7 @@ namespace Nove.Forms.CustomerArea
         private readonly CartService _cart = new CartService();
         private List<CartItem> _items = new List<CartItem>();
 
-        public CartPage() : base(new System.Drawing.Size(1000, 490)) { BuildUi(); }
+        public CartPage() : base(new System.Drawing.Size(1000, 490)) { InitializeComponent(); }
 
         public override string PageTitle { get { return "My Cart"; } }
         public override void OnPageShown() { LoadData(); }

@@ -1,3 +1,4 @@
+﻿using Nove.Controls;
 using System;
 using System.Data;
 using System.Windows.Forms;
@@ -14,7 +15,7 @@ namespace Nove.Forms.AdminArea
         private readonly ReportRepository _reports = new ReportRepository();
         private DataTable _last;
 
-        public SalesEarningsPage() { BuildUi(); }
+        public SalesEarningsPage() { InitializeComponent(); WireUp(); }
 
         public override string PageTitle { get { return "Sales & Earnings"; } }
 
@@ -61,5 +62,17 @@ namespace Nove.Forms.AdminArea
 
         private void btnGenerate_Click(object sender, EventArgs e) { Run(Generate); }
         private void btnExport_Click(object sender, EventArgs e) { Run(delegate { CsvExporter.Export(_last, "Nove_Sales_" + SessionContext.CurrentBrand.ShopName.Replace(' ', '_')); }); }
+
+        /// <summary>Behaviour hooked up after InitializeComponent (lambdas, runtime layout).</summary>
+        private void WireUp()
+        {
+            Resize += (s, e) =>
+            {
+            int w = ClientSize.Width, h = ClientSize.Height; int cw = (w - 30 - 30) / 3;
+            grid.Width = w - 30; grid.Height = Math.Max(100, h - 78 - 82);
+            var c = new Control[] { cardGross, cardCommission, cardNet };
+            for (int i = 0; i < 3; i++) { c[i].Left = 15 + i * (cw + 15); c[i].Width = cw; c[i].Top = h - 70; }
+            };
+        }
     }
 }

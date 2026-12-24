@@ -1,3 +1,5 @@
+﻿using Nove.Controls;
+using System.Drawing;
 using System;
 using System.Windows.Forms;
 using Nove.DataAccess;
@@ -12,7 +14,7 @@ namespace Nove.Forms.Auth
 
         public SignUpForm()
         {
-            BuildUi();
+            InitializeComponent(); WireUp();
             rdoCustomer.Checked = true;
             AcceptButton = btnRegister;
             CancelButton = btnBack;
@@ -80,5 +82,27 @@ namespace Nove.Forms.Auth
         }
 
         private void btnBack_Click(object sender, EventArgs e) { Close(); }
+
+        /// <summary>Behaviour hooked up after InitializeComponent (lambdas, runtime layout).</summary>
+        private void WireUp()
+        {
+            pnlHead.Paint += (s, e) => { using (var p = new Pen(Theme.Gold, 2)) e.Graphics.DrawLine(p, 0, 59, pnlHead.Width, 59); };
+            pnlBody.Resize += (s, e) => { pnlCard.Left = Math.Max(10, (pnlBody.ClientSize.Width - pnlCard.Width) / 2); pnlCard.Top = Math.Max(10, (pnlBody.ClientSize.Height - pnlCard.Height) / 2); };
+            Hook(txtName, errName, CheckName);
+            Hook(txtEmail, errEmail, CheckEmail);
+            Hook(txtPhone, errPhone, CheckPhone);
+            Hook(txtAddress, errAddress, CheckAddress);
+            Hook(txtPass, errPass, CheckPass);
+            Hook(txtConfirm, errConfirm, CheckConfirm);
+            txtPass.TextChanged += (s, e) => { if (txtConfirm.Text.Length > 0) Ui.SetError(txtConfirm, errConfirm, CheckConfirm()); };
+            pnlCard.Left = Math.Max(10, (pnlBody.ClientSize.Width - pnlCard.Width) / 2);
+            pnlCard.Top = Math.Max(10, (pnlBody.ClientSize.Height - pnlCard.Height) / 2);
+        }
+
+        private static void Hook(TextBox box, Label error, Func<string> check)
+        {
+            box.Leave += (s, e) => Ui.SetError(box, error, check());
+            box.TextChanged += (s, e) => { if (error.Visible) Ui.SetError(box, error, check()); };
+        }
     }
 }

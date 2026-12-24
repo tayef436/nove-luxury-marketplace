@@ -1,4 +1,5 @@
-using System;
+﻿using System;
+using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
 using Nove.Helpers;
@@ -18,6 +19,7 @@ namespace Nove.Controls
             Size = new Size(190, 34); Cursor = Cursors.Hand;
         }
 
+        [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public int Value { get { return _value; } set { _value = Math.Max(0, Math.Min(5, value)); Invalidate(); if (ValueChanged != null) ValueChanged(this, EventArgs.Empty); } }
 
         protected override void OnMouseMove(MouseEventArgs e) { _hover = Math.Min(5, e.X / 36 + 1); Invalidate(); base.OnMouseMove(e); }

@@ -1,3 +1,4 @@
+﻿using System.Drawing;
 using System;
 using System.Data;
 using System.Windows.Forms;
@@ -20,7 +21,7 @@ namespace Nove.Forms.SuperAdminArea
         {
             _initialStatus = initialStatus;
             _initialLowRated = lowRated;
-            BuildUi();
+            InitializeComponent(); WireUp();
         }
 
         public override string PageTitle { get { return "Manage Brands"; } }
@@ -106,6 +107,18 @@ namespace Nove.Forms.SuperAdminArea
             string name = grid.SelectedText("Brand");
             if (!Ui.Confirm("Delete \"" + name + "\" permanently?\n\nIts products, offers, reviews and the owner account will be removed. This cannot be undone.\n\n(A brand that already has orders can only be suspended.)", "Delete brand")) return;
             Run(delegate { _shops.Delete(id); LoadData(); });
+        }
+
+        /// <summary>Behaviour hooked up after InitializeComponent (lambdas, runtime layout).</summary>
+        private void WireUp()
+        {
+            AcceptButtonHook(txtSearch);
+            Resize += (s, e) => { grid.Width = ClientSize.Width - 40; grid.Height = Math.Max(120, ClientSize.Height - 78 - 110); };
+        }
+
+        private void AcceptButtonHook(TextBox box)
+        {
+            box.KeyDown += (s, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; btnSearch_Click(s, EventArgs.Empty); } };
         }
     }
 }

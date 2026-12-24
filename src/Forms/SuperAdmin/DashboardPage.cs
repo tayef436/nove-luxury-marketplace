@@ -1,3 +1,4 @@
+﻿using System.Drawing;
 using System;
 using System.Data;
 using System.Windows.Forms;
@@ -13,7 +14,7 @@ namespace Nove.Forms.SuperAdminArea
         private readonly ReportRepository _reports = new ReportRepository();
         private readonly ShopRepository _shops = new ShopRepository();
 
-        public DashboardPage() { BuildUi(); }
+        public DashboardPage() { InitializeComponent(); WireUp(); }
 
         public override string PageTitle { get { return "Super Admin Dashboard"; } }
 
@@ -57,7 +58,11 @@ namespace Nove.Forms.SuperAdminArea
         private void LoadAlerts(int pending)
         {
             pnlAlerts.SuspendLayout();
-            pnlAlerts.Controls.Clear();
+            for (int i = pnlAlerts.Controls.Count - 1; i >= 0; i--)
+            {
+                Control c = pnlAlerts.Controls[i];
+                if (c != btnReview && c != btnLow) { pnlAlerts.Controls.RemoveAt(i); c.Dispose(); }
+            }
             int y = 0;
             if (pending > 0) y = AddAlert(y, pending + (pending == 1 ? " brand application is" : " brand applications are") + " waiting for approval", Theme.WarnBanner);
             DataTable low = _shops.LowRated();
@@ -65,7 +70,6 @@ namespace Nove.Forms.SuperAdminArea
                 y = AddAlert(y, r["ShopName"] + " average rating is " + Convert.ToDecimal(r["AvgRating"]).ToString("0.0") + " (below 2.5)", Theme.ErrorBanner);
             if (y == 0) y = AddAlert(y, "No alerts. Everything looks healthy.", Theme.OkBanner);
             btnReview.Top = y + 8; btnLow.Top = y + 8;
-            pnlAlerts.Controls.Add(btnReview); pnlAlerts.Controls.Add(btnLow);
             pnlAlerts.ResumeLayout(true);
         }
 
@@ -85,6 +89,32 @@ namespace Nove.Forms.SuperAdminArea
         private void btnLow_Click(object sender, EventArgs e)
         {
             Host.Open(new ManageBrandsPage(null, true), "Manage Brands");
+        }
+
+       
+
+        /// <summary>Behaviour hooked up after InitializeComponent (lambdas, runtime layout).</summary>
+        private void WireUp()
+        {
+          
+            var shared = new ReportRepository();
+            chartPanel.Loader = weekly => weekly ? shared.Weekly(null) : shared.Monthly(null);
+            Resize += (s, e) => DoLayout();
+            DoLayout();
+        }
+
+        private void DoLayout()
+        {
+            int w = ClientSize.Width, h = ClientSize.Height;
+            int cw = (w - 40 - 45) / 4;
+            var cards = new Control[] { cardRevenue, cardCommission, cardOrders, cardPending };
+            for (int i = 0; i < 4; i++) { cards[i].Left = 20 + i * (cw + 15); cards[i].Top = 17; cards[i].Width = cw; }
+            int rightW = Math.Max(280, Math.Min(340, w / 3));
+            int leftW = w - 40 - rightW - 15;
+            gridBrands.SetBounds(20, 117, leftW, 192);
+            lblAlertHead.Left = 20 + leftW + 15; pnlAlerts.SetBounds(20 + leftW + 15, 117, rightW, 192);
+            btnLow.Left = rightW - btnLow.Width;
+            chartPanel.SetBounds(20, 322, w - 40, Math.Max(150, h - 322 - 14));
         }
     }
 }

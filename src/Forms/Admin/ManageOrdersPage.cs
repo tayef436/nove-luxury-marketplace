@@ -1,3 +1,4 @@
+﻿using Nove.Controls;
 using System;
 using System.Data;
 using System.Windows.Forms;
@@ -11,7 +12,7 @@ namespace Nove.Forms.AdminArea
     {
         private readonly OrderRepository _orders = new OrderRepository();
 
-        public ManageOrdersPage() { BuildUi(); }
+        public ManageOrdersPage() { InitializeComponent(); }
 
         public override string PageTitle { get { return "Manage Orders"; } }
         public override void OnPageShown() { Run(LoadData); }

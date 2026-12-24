@@ -1,3 +1,5 @@
+﻿using Nove.Controls;
+using System.Drawing;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -16,7 +18,7 @@ namespace Nove.Forms.CustomerArea
         private readonly ShopRepository _shops = new ShopRepository();
         private bool _loading;
 
-        public BrowsePage() : base(new System.Drawing.Size(1000, 490)) { BuildUi(); }
+        public BrowsePage() : base(new System.Drawing.Size(1000, 490)) { InitializeComponent(); WireUp(); }
 
         public override string PageTitle { get { return "Browse Luxury Collections"; } }
 
@@ -92,6 +94,12 @@ namespace Nove.Forms.CustomerArea
             chkInStock.Checked = false; chkOffers.Checked = false;
             _loading = false;
             Run(LoadData);
+        }
+
+        /// <summary>Behaviour hooked up after InitializeComponent (lambdas, runtime layout).</summary>
+        private void WireUp()
+        {
+            txtSearch.KeyDown += (s, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; btnSearch_Click(s, EventArgs.Empty); } };
         }
     }
 }

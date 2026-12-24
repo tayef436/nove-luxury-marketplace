@@ -1,4 +1,5 @@
-using System;
+﻿using System;
+using System.ComponentModel;
 using System.Windows.Forms;
 using Nove.DataAccess;
 using Nove.Helpers;
@@ -19,10 +20,11 @@ namespace Nove.AbstractClasses
     /// ABSTRACTION + INHERITANCE: base of every screen that lives inside a role window.
     /// Pages are loaded fresh every time they are shown (OnPageShown), so data is never stale.
     /// </summary>
-    public abstract class PageControl : UserControl
+    [TypeDescriptionProvider(typeof(AbstractControlDescriptionProvider<PageControl, UserControl>))]   // lets the Designer open pages although this class is abstract
+    public class PageControl : UserControl
     {
         /// <summary>Pages inside a sidebar window are designed for 820 x 524 (the content area of a 1000 x 584 window).</summary>
-        protected PageControl() : this(new System.Drawing.Size(820, 524)) { }
+        public PageControl() : this(new System.Drawing.Size(820, 524)) { }
 
         /// <summary>The design size matters for anchored controls: anchors are measured against it.</summary>
         protected PageControl(System.Drawing.Size designSize)
@@ -35,7 +37,7 @@ namespace Nove.AbstractClasses
         }
 
         /// <summary>Text shown as the page title in the header bar.</summary>
-        public abstract string PageTitle { get; }
+        public virtual string PageTitle { get { return ""; } }
 
         /// <summary>Called every time the page becomes visible: (re)load data here.</summary>
         public virtual void OnPageShown() { }

@@ -1,3 +1,5 @@
+﻿using Nove.Controls;
+using System.Drawing;
 using System;
 using System.Data;
 using System.Windows.Forms;
@@ -12,7 +14,7 @@ namespace Nove.Forms.SuperAdminArea
     {
         private readonly CategoryRepository _cats = new CategoryRepository();
 
-        public ManageCategoriesPage() { BuildUi(); }
+        public ManageCategoriesPage() { InitializeComponent(); }
 
         public override string PageTitle { get { return "Manage Categories"; } }
         public override void OnPageShown() { Run(LoadData); }

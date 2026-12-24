@@ -1,3 +1,4 @@
+﻿using Nove.Controls;
 using System;
 using System.Windows.Forms;
 using Nove.AbstractClasses;
@@ -11,7 +12,7 @@ namespace Nove.Forms.SuperAdminArea
     {
         private readonly UserRepository _users = new UserRepository();
 
-        public AllUsersPage() { BuildUi(); }
+        public AllUsersPage() { InitializeComponent(); WireUp(); }
 
         public override string PageTitle { get { return "All Users"; } }
         public override void OnPageShown() { Run(LoadData); }
@@ -54,6 +55,12 @@ namespace Nove.Forms.SuperAdminArea
             string name = grid.SelectedText("FullName");
             if (!Ui.Confirm((activate ? "Activate " : "Deactivate ") + name + "?" + (activate ? "" : "\n\nThey will not be able to log in until you activate the account again."))) return;
             Run(delegate { _users.SetStatus(id, activate ? "Active" : "Inactive"); LoadData(); });
+        }
+
+        /// <summary>Behaviour hooked up after InitializeComponent (lambdas, runtime layout).</summary>
+        private void WireUp()
+        {
+            txtSearch.KeyDown += (s, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; btnSearch_Click(s, EventArgs.Empty); } };
         }
     }
 }

@@ -1,3 +1,5 @@
+﻿using Nove.Controls;
+using System.Drawing;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -17,7 +19,7 @@ namespace Nove.Forms.AdminArea
         private readonly CategoryRepository _cats = new CategoryRepository();
         private bool _loading;
 
-        public ProductManagementPage() { BuildUi(); }
+        public ProductManagementPage() { InitializeComponent(); WireUp(); }
 
         public override string PageTitle { get { return "Product Management"; } }
 
@@ -145,5 +147,11 @@ namespace Nove.Forms.AdminArea
         private void btnSearch_Click(object sender, EventArgs e) { Run(LoadGrid); }
         private void cboFilter_SelectedIndexChanged(object sender, EventArgs e) { Run(LoadGrid); }
         private void grid_SelectionChanged(object sender, EventArgs e) { if (!_loading) ShowSelected(); }
+
+        /// <summary>Behaviour hooked up after InitializeComponent (lambdas, runtime layout).</summary>
+        private void WireUp()
+        {
+            txtSearch.KeyDown += (s, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; btnSearch_Click(s, EventArgs.Empty); } };
+        }
     }
 }

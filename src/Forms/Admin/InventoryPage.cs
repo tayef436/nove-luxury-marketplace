@@ -1,3 +1,5 @@
+﻿using Nove.Controls;
+using System.Drawing;
 using System;
 using System.Data;
 using System.Linq;
@@ -14,7 +16,7 @@ namespace Nove.Forms.AdminArea
     {
         private readonly ProductRepository _products = new ProductRepository();
 
-        public InventoryPage() { BuildUi(); }
+        public InventoryPage() { InitializeComponent(); WireUp(); }
 
         public override string PageTitle { get { return "Inventory"; } }
         public override void OnPageShown() { LoadData(); }
@@ -67,6 +69,18 @@ namespace Nove.Forms.AdminArea
                     Ui.Info(d.Quantity + " units added.");
                 });
             }
+        }
+
+        /// <summary>Behaviour hooked up after InitializeComponent (lambdas, runtime layout).</summary>
+        private void WireUp()
+        {
+            Resize += (s, e) =>
+            {
+            int w = ClientSize.Width; int cw = (w - 30 - 45) / 4;
+            var cards = new Control[] { cardProducts, cardSold, cardStock, cardLow };
+            for (int i = 0; i < 4; i++) { cards[i].Left = 15 + i * (cw + 15); cards[i].Top = 17; cards[i].Width = cw; }
+            lblBanner.Width = w - 30;
+            };
         }
     }
 }

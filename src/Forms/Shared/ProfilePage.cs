@@ -1,3 +1,5 @@
+﻿using Nove.Controls;
+using System.Drawing;
 using System;
 using System.Windows.Forms;
 using Nove.AbstractClasses;
@@ -20,7 +22,7 @@ namespace Nove.Forms.Shared
         public ProfilePage()
         {
             _isBrand = SessionContext.CurrentUser is BrandOwner;
-            BuildUi(_isBrand);
+            InitializeComponent(); WireUp();
         }
 
         public override string PageTitle { get { return "My Profile"; } }
@@ -78,6 +80,18 @@ namespace Nove.Forms.Shared
                 ClearPasswordBoxes();
                 Ui.Info("Your password has been changed.");
             });
+        }
+
+        /// <summary>Behaviour hooked up after InitializeComponent (lambdas, runtime layout).</summary>
+        private void WireUp()
+        {
+            if (!_isBrand)
+            {
+            lblBrandName.Visible = txtBrand.Visible = lblBrandAddress.Visible = txtBrandAddress.Visible = lblBrandInfo.Visible = false;
+            lblAddress.Text = "Delivery address";
+            btnSave.Top = 274;
+            cardDetails.Height = 320;
+            }
         }
     }
 }

@@ -1,3 +1,5 @@
+﻿using Nove.Controls;
+using System.Drawing;
 using System;
 using System.Data;
 using System.Windows.Forms;
@@ -15,7 +17,7 @@ namespace Nove.Forms.AdminArea
         private readonly ProductRepository _products = new ProductRepository();
         private int _selectedOffer;
 
-        public ManageOffersPage() { BuildUi(); }
+        public ManageOffersPage() { InitializeComponent(); }
 
         public override string PageTitle { get { return "Manage Offers"; } }
 

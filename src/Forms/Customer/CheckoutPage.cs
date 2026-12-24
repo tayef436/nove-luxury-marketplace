@@ -1,3 +1,5 @@
+﻿using Nove.Controls;
+using System.Drawing;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -19,7 +21,7 @@ namespace Nove.Forms.CustomerArea
         private readonly PaymentMethod[] _methods = PaymentMethod.All();
         private List<CartItem> _items;
 
-        public CheckoutPage() : base(new System.Drawing.Size(1000, 490)) { BuildUi(); }
+        public CheckoutPage() : base(new System.Drawing.Size(1000, 490)) { InitializeComponent(); }
 
         public override string PageTitle { get { return "Checkout"; } }
 

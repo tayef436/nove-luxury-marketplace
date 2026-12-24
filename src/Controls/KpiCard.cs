@@ -1,3 +1,4 @@
+﻿using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
 using Nove.Helpers;
@@ -11,12 +12,16 @@ namespace Nove.Controls
         public Color Accent { get; set; }
         public string Caption { get; set; }
 
+        /// <summary>Parameterless constructor so the Windows Forms Designer can create the control.</summary>
+        public KpiCard() : this("", Theme.Gold) { }
+
         public KpiCard(string caption, Color accent)
         {
             SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
             Caption = caption; Accent = accent; Height = 58;
         }
 
+        [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public string Value { get { return _value; } set { _value = value; Invalidate(); } }
 
         protected override void OnPaint(PaintEventArgs e)

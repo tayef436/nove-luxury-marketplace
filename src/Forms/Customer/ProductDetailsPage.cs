@@ -1,3 +1,4 @@
+﻿using Nove.Controls;
 using System;
 using System.Data;
 using System.Drawing;
@@ -23,7 +24,7 @@ namespace Nove.Forms.CustomerArea
         public ProductDetailsPage(int productId) : base(new Size(1000, 490))
         {
             _productId = productId;
-            BuildUi();
+            InitializeComponent();
         }
 
         public override string PageTitle { get { return _product == null ? "Product Details" : _product.Name; } }

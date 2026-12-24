@@ -1,3 +1,5 @@
+﻿using Nove.Controls;
+using System.Drawing;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -16,7 +18,7 @@ namespace Nove.Forms.SuperAdminArea
         private readonly ShopRepository _shops = new ShopRepository();
         private DataTable _lastReport;
 
-        public SalesReportPage() { BuildUi(); }
+        public SalesReportPage() { InitializeComponent(); WireUp(); }
 
         public override string PageTitle { get { return "Sales & Commission Report"; } }
 
@@ -80,6 +82,17 @@ namespace Nove.Forms.SuperAdminArea
         private void btnExport_Click(object sender, EventArgs e)
         {
             Run(delegate { CsvExporter.Export(_lastReport, "Nove_Sales_Commission_Report"); });
+        }
+
+        /// <summary>Behaviour hooked up after InitializeComponent (lambdas, runtime layout).</summary>
+        private void WireUp()
+        {
+            Resize += (s, e) =>
+            {
+            int w = ClientSize.Width; int cw = (w - 40 - 30) / 3;
+            grid.Width = w - 40; grid.Height = Math.Max(100, ClientSize.Height - 78 - 80);
+            cardRevenue.Width = cw; cardCommission.Left = 20 + cw + 15; cardCommission.Width = cw; cardTop.Left = 20 + 2 * (cw + 15); cardTop.Width = cw;
+            };
         }
     }
 }

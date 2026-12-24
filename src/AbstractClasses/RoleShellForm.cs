@@ -1,4 +1,5 @@
-using System;
+﻿using System;
+using System.ComponentModel;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
@@ -19,18 +20,14 @@ namespace Nove.AbstractClasses
     /// <summary>
     /// ABSTRACTION + INHERITANCE + POLYMORPHISM: the window every role uses (header with role badge, name and logout +
     /// navigation + page area). A concrete shell only declares its menu; sidebar or top-bar layout is chosen by UseTopNav.
+    /// The fixed chrome is laid out in RoleShellForm.Designer.cs; the navigation buttons are built from the role's menu.
     /// </summary>
-    public abstract class RoleShellForm : Form, IPageHost
+    [TypeDescriptionProvider(typeof(AbstractControlDescriptionProvider<RoleShellForm, Form>))]   // lets the Designer open this abstract form
+    public abstract partial class RoleShellForm : Form, IPageHost
     {
         private readonly User _user;
-        private readonly Panel _header = new Panel();
-        private readonly Panel _nav = new Panel();
-        private readonly Panel _content = new Panel();
-        private readonly Label _title = new Label();
         private readonly List<Button> _navButtons = new List<Button>();
         private readonly Dictionary<Button, NavItem> _map = new Dictionary<Button, NavItem>();
-        private Badge _badge, _pill;
-        private NoveButton _logout;
         private IList<NavItem> _items;
 
         public bool LoggedOut { get; private set; }
@@ -38,13 +35,13 @@ namespace Nove.AbstractClasses
         protected RoleShellForm(User user)
         {
             _user = user;
+            InitializeComponent();
             Text = "Nove \u2014 " + user.RoleLabel;
-            ClientSize = new Size(1000, 584);
-            MinimumSize = new Size(1016, 623);
-            StartPosition = FormStartPosition.CenterScreen;
-            BackColor = Theme.Page;
-            Font = Theme.Body;
             DoubleBuffered = true;
+            pnlHeader.Paint += (s, ev) => { using (var p = new Pen(Theme.Gold, 2)) ev.Graphics.DrawLine(p, 0, 59, pnlHeader.Width, 59); };
+            pnlHeader.Resize += (s, ev) => LayoutHeader();
+            badgeRole.Text = user.RoleLabel.ToUpperInvariant(); badgeRole.Fill = RoleColor(user.Role); badgeRole.TextColor = Color.White;
+            badgeUser.Text = user.FullName; badgeUser.Fill = Theme.HeadingFill; badgeUser.TextColor = Theme.Black;
         }
 
         protected abstract IList<NavItem> BuildMenu();
@@ -55,47 +52,26 @@ namespace Nove.AbstractClasses
         {
             base.OnLoad(e);
             _items = BuildMenu();
-            BuildChrome();
+            BuildNavigation();
             Open(_items[0]);
         }
 
-        private void BuildChrome()
+        /// <summary>Adds one button per menu entry; a customer window moves the navigation from the left side to a top bar.</summary>
+        private void BuildNavigation()
         {
             SuspendLayout();
-            _content.Dock = DockStyle.Fill; _content.BackColor = Theme.Page;
-            Controls.Add(_content);
-
-            _header.Dock = DockStyle.Top; _header.Height = 60; _header.BackColor = Color.White;
-            _header.Paint += (s, ev) => { using (var p = new Pen(Theme.Gold, 2)) ev.Graphics.DrawLine(p, 0, 59, _header.Width, 59); };
-            _title.Font = Theme.Title; _title.ForeColor = Theme.Black; _title.AutoSize = false; _title.Left = 20; _title.Top = 14; _title.Height = 32;
-            _header.Controls.Add(_title);
-
-            _badge = new Badge(_user.RoleLabel.ToUpperInvariant(), RoleColor(_user.Role), Color.White) { Width = 98 };
-            _pill = new Badge(_user.FullName, Theme.HeadingFill, Theme.Black) { Width = 160 };
-            _logout = new NoveButton { Text = "Logout", Style = ButtonStyle.Black, Width = 90, Height = 28 };
-            _logout.Click += (s, ev) => DoLogout();
-            _header.Controls.Add(_badge); _header.Controls.Add(_pill); _header.Controls.Add(_logout);
-            _header.Resize += (s, ev) => LayoutHeader();
-
             if (UseTopNav)
             {
-                _nav.Dock = DockStyle.Top; _nav.Height = 34; _nav.BackColor = Theme.Black;
-                var logo = new Label { Text = "Nove", Font = Theme.LogoSmall, ForeColor = Theme.Gold, Left = 10, Top = 2, Width = 112, Height = 30, TextAlign = ContentAlignment.MiddleLeft };
-                _nav.Controls.Add(logo);
+                pnlNav.Dock = DockStyle.Top; pnlNav.Height = 34;
+                lblLogo.Font = Theme.LogoSmall; lblLogo.SetBounds(10, 2, 112, 30); lblLogo.TextAlign = ContentAlignment.MiddleLeft;
+                Controls.SetChildIndex(pnlNav, 1);   // below the header, above the page area
                 int x = 130;
-                foreach (NavItem it in _items) { _nav.Controls.Add(MakeNavButton(it, x, 2, 150, 30)); x += 152; }
-                Controls.Add(_nav);
-                Controls.Add(_header);
+                foreach (NavItem it in _items) { pnlNav.Controls.Add(MakeNavButton(it, x, 2, 150, 30)); x += 152; }
             }
             else
             {
-                _nav.Dock = DockStyle.Left; _nav.Width = 180; _nav.BackColor = Theme.Black;
-                var logo = new Label { Text = "Nove", Font = Theme.Logo, ForeColor = Theme.Gold, Left = 0, Top = 0, Width = 180, Height = 80, TextAlign = ContentAlignment.MiddleCenter };
-                _nav.Controls.Add(logo);
                 int y = 80;
-                foreach (NavItem it in _items) { _nav.Controls.Add(MakeNavButton(it, 0, y, 180, 36)); y += 38; }
-                Controls.Add(_header);
-                Controls.Add(_nav);
+                foreach (NavItem it in _items) { pnlNav.Controls.Add(MakeNavButton(it, 0, y, 180, 36)); y += 38; }
             }
             ResumeLayout(true);
             LayoutHeader();
@@ -120,13 +96,14 @@ namespace Nove.AbstractClasses
 
         private void LayoutHeader()
         {
-            if (_logout == null) return;
-            int w = _header.ClientSize.Width;
-            _logout.Left = w - 18 - _logout.Width; _logout.Top = 16;
-            _pill.Left = _logout.Left - 8 - _pill.Width; _pill.Top = 18;
-            _badge.Left = _pill.Left - 6 - _badge.Width; _badge.Top = 18;
-            _title.Width = Math.Max(100, _badge.Left - 30);
+            int w = pnlHeader.ClientSize.Width;
+            btnLogout.Left = w - 18 - btnLogout.Width; btnLogout.Top = 16;
+            badgeUser.Left = btnLogout.Left - 8 - badgeUser.Width; badgeUser.Top = 18;
+            badgeRole.Left = badgeUser.Left - 6 - badgeRole.Width; badgeRole.Top = 18;
+            lblTitle.Width = Math.Max(100, badgeRole.Left - 30);
         }
+
+        private void btnLogout_Click(object sender, EventArgs e) { DoLogout(); }
 
         public static Color RoleColor(UserRole role)
         {
@@ -147,24 +124,24 @@ namespace Nove.AbstractClasses
         {
             Ui.Guard(delegate
             {
-                _content.SuspendLayout();
-                var old = new Control[_content.Controls.Count];
-                _content.Controls.CopyTo(old, 0);
-                _content.Controls.Clear();
+                pnlContent.SuspendLayout();
+                var old = new Control[pnlContent.Controls.Count];
+                pnlContent.Controls.CopyTo(old, 0);
+                pnlContent.Controls.Clear();
                 foreach (Control c in old) c.Dispose();
-                _content.Controls.Add(page);
-                _content.ResumeLayout(true);
-                _title.Text = page.PageTitle;
+                pnlContent.Controls.Add(page);
+                pnlContent.ResumeLayout(true);
+                lblTitle.Text = page.PageTitle;
                 foreach (Button b in _navButtons)
                     b.BackColor = _map[b].Title == highlight ? Theme.BlackSoft : Theme.Black;
                 page.OnPageShown();
-                _title.Text = page.PageTitle;   // some pages know their title only after loading (e.g. product name)
+                lblTitle.Text = page.PageTitle;   // some pages know their title only after loading (e.g. product name)
             });
         }
 
         public void RefreshHeader()
         {
-            _pill.Text = _user.FullName; _pill.Invalidate();
+            badgeUser.Text = _user.FullName; badgeUser.Invalidate();
         }
 
         private void DoLogout()

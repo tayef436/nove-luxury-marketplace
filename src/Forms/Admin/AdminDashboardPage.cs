@@ -1,3 +1,4 @@
+﻿using Nove.Services;
 using System;
 using System.Data;
 using System.Windows.Forms;
@@ -13,7 +14,7 @@ namespace Nove.Forms.AdminArea
         private readonly ReportRepository _reports = new ReportRepository();
         private readonly ProductRepository _products = new ProductRepository();
 
-        public AdminDashboardPage() { BuildUi(); }
+        public AdminDashboardPage() { InitializeComponent(); WireUp(); }
 
         public override string PageTitle { get { return Nove.Services.SessionContext.CurrentBrand.ShopName + " \u2014 Dashboard"; } }
 
@@ -64,6 +65,31 @@ namespace Nove.Forms.AdminArea
         private void gridRecent_DoubleClick(object sender, EventArgs e)
         {
             Host.Open(new SalesEarningsPage(), "Sales & Earnings");
+        }
+
+        /// <summary>Behaviour hooked up after InitializeComponent (lambdas, runtime layout).</summary>
+        private void WireUp()
+        {
+            var rep = new ReportRepository();
+            chartPanel.Loader = weekly =>
+            {
+            int shop = SessionContext.CurrentBrand.ShopId;
+            return weekly ? rep.Weekly(shop) : rep.Monthly(shop);
+            };
+            Resize += (s, e) => DoLayout();
+            DoLayout();
+        }
+
+        private void DoLayout()
+        {
+            int w = ClientSize.Width, h = ClientSize.Height;
+            int cw = (w - 40 - 45) / 4;
+            var cards = new Control[] { cardSales, cardCommission, cardEarnings, cardLow };
+            for (int i = 0; i < 4; i++) { cards[i].Left = 20 + i * (cw + 15); cards[i].Top = 17; cards[i].Width = cw; }
+            int rightW = 230;
+            gridRecent.SetBounds(20, 117, w - 40 - rightW - 15, 192);
+            lblAlerts.Left = w - 20 - rightW; pnlAlerts.SetBounds(w - 20 - rightW, 117, rightW, 192);
+            chartPanel.SetBounds(20, 322, w - 40, Math.Max(150, h - 322 - 14));
         }
     }
 }

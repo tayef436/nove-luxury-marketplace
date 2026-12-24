@@ -1,3 +1,5 @@
+﻿using Nove.Controls;
+using System.Drawing;
 using System;
 using System.Windows.Forms;
 using Nove.AbstractClasses;
@@ -12,7 +14,7 @@ namespace Nove.Forms.SuperAdminArea
         private readonly ShopRepository _shops = new ShopRepository();
         private bool _loading;
 
-        public ModerateReviewsPage() { BuildUi(); }
+        public ModerateReviewsPage() { InitializeComponent(); }
 
         public override string PageTitle { get { return "Moderate Reviews"; } }
 

@@ -1,4 +1,5 @@
-using System;
+﻿using System;
+using System.ComponentModel;
 using System.Data;
 using System.Drawing;
 using System.Globalization;
@@ -15,6 +16,7 @@ namespace Nove.Controls
         private bool _isWeekly;
 
         /// <summary>Returns rows Period, Sales, Commission.</summary>
+        [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public Func<bool, DataTable> Loader { get; set; }
         public bool ShowCommission { get; set; }
 

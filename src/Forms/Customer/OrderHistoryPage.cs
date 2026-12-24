@@ -1,3 +1,4 @@
+﻿using Nove.Controls;
 using System;
 using System.Data;
 using System.Windows.Forms;
@@ -12,7 +13,7 @@ namespace Nove.Forms.CustomerArea
     {
         private readonly OrderRepository _orders = new OrderRepository();
 
-        public OrderHistoryPage() : base(new System.Drawing.Size(1000, 490)) { BuildUi(); }
+        public OrderHistoryPage() : base(new System.Drawing.Size(1000, 490)) { InitializeComponent(); }
 
         public override string PageTitle { get { return "Order History"; } }
         public override void OnPageShown() { LoadData(0); }

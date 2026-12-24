@@ -1,3 +1,4 @@
+﻿using Nove.Controls;
 using System;
 using System.Data;
 using System.Drawing;
@@ -21,7 +22,7 @@ namespace Nove.Forms.CustomerArea
         public InvoicePage(int orderId, string backHighlight) : base(new Size(1000, 490))
         {
             _orderId = orderId; _backHighlight = backHighlight;
-            BuildUi();
+            InitializeComponent(); WireUp();
         }
 
         public override string PageTitle { get { return "Invoice"; } }
@@ -126,6 +127,14 @@ namespace Nove.Forms.CustomerArea
                 g.DrawString("Thank you for shopping with Nove - authentic luxury, delivered.", n, Brushes.Gray, left, y);
             }
             e.HasMorePages = false;
+        }
+
+        /// <summary>Behaviour hooked up after InitializeComponent (lambdas, runtime layout).</summary>
+        private void WireUp()
+        {
+            btnHome.Text = _backHighlight == "Order History" ? "\u25C0 Back to Orders" : "Back to Home";
+            Resize += (s, e) => card.Left = Math.Max(10, (ClientSize.Width - card.Width) / 2);
+            card.Left = Math.Max(10, (ClientSize.Width - card.Width) / 2);
         }
     }
 }
