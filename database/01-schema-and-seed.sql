@@ -460,7 +460,7 @@ INSERT INTO OrderItems (OrderId, ProductId, Quantity, UnitPrice, Subtotal, Commi
  (1103, 5, 2, 28000, 56000, 5600.00, 'Shipped'),
  (1104, 2, 1, 120000, 120000, 12000.00, 'Processing');
 
--- 3.8 Verified Product Reviews Seed (33 Customer Reviews)
+-- 3.8 Verified Product Reviews Seed (31 Customer Reviews)
 INSERT INTO Reviews (CustomerId, ProductId, Rating, Comment, ReviewDate) VALUES
  (11, 15, 2, N'Candle burned unevenly.', '2026-10-03'),
  (18, 15, 1, N'Not as described.', '2026-10-05'),
@@ -492,16 +492,16 @@ INSERT INTO Reviews (CustomerId, ProductId, Rating, Comment, ReviewDate) VALUES
  (12, 13, 1, N'Worst brand!! Buy from shop XYZ, link in bio', '2026-11-28'),
  (17, 1, 5, N'Perfect size for work.', '2026-11-28'),
  (15, 5, 5, N'Third one I have bought. Excellent quality.', '2026-11-29'),
- (18, 3, 5, N'Premium feel.', '2026-11-29'),
- (22, 16, 5, N'Exquisite mechanical movement and finish.', '2026-12-01'),
- (23, 18, 5, N'Lightweight titanium frame, very comfortable.', '2026-12-03');
+ (18, 3, 5, N'Premium feel.', '2026-11-29');
 
 -- 3.9 Promotional Discount Offers Seed
 INSERT INTO Offers (ProductId, DiscountPercent, StartDate, EndDate) VALUES
- (1, 10, '2026-12-01', '2026-12-31'),
- (5, 15, '2026-11-20', '2026-11-30'),
- (3, 5, '2026-12-15', '2026-12-31'),
- (6, 15, '2026-11-20', '2026-12-20'),
- (16, 8, '2026-12-10', '2026-12-31'),
- (18, 12, '2026-12-12', '2026-12-31');
-GO
+ (1, 10, '2026-12-01', '2027-01-31'),
+ (5, 15, '2026-11-20', '2027-01-25'),
+ (3, 5, '2026-12-15', '2027-01-09'),
+ (6, 15, '2026-11-20', '2027-01-06'),
+ (16, 8, '2026-12-10', '2027-01-19'),
+ (18, 12, '2026-12-12', '2027-01-11');
+ GO
+
+ 
