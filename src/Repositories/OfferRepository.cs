@@ -73,11 +73,16 @@ namespace Nove.Repositories
         public bool UpdateForShop(Offer o, int shopId)
         {
             CheckDates(o);
+            if (Db.ScalarInt("SELECT COUNT(*) FROM Products WHERE ProductId = @p AND ShopId = @s",
+                    Db.P("@p", o.ProductId), Db.P("@s", shopId)) == 0)
+                throw new NoveException("You can only create offers for your own products.");
             CheckOverlap(o, o.OfferId);
             return Db.Run(
-                "UPDATE o SET o.DiscountPercent = @d, o.StartDate = @s, o.EndDate = @e FROM Offers o JOIN Products p ON p.ProductId = o.ProductId " +
+                "UPDATE o SET o.ProductId = @p, o.DiscountPercent = @d, o.StartDate = @s, o.EndDate = @e " +
+                "FROM Offers o JOIN Products p ON p.ProductId = o.ProductId " +
                 "WHERE o.OfferId = @id AND p.ShopId = @shop",
-                Db.P("@d", o.DiscountPercent), Db.P("@s", o.StartDate.Date), Db.P("@e", o.EndDate.Date), Db.P("@id", o.OfferId), Db.P("@shop", shopId)) > 0;
+                Db.P("@p", o.ProductId), Db.P("@d", o.DiscountPercent), Db.P("@s", o.StartDate.Date),
+                Db.P("@e", o.EndDate.Date), Db.P("@id", o.OfferId), Db.P("@shop", shopId)) > 0;
         }
 
         public override bool Update(Offer o)
