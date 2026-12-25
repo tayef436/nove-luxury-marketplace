@@ -18,12 +18,12 @@ The application uses **.NET Framework 4.8**, **SQL Server** and **ADO.NET**, wit
 
 ## Team
 
-| Serial | Name | Student ID | Contribution % | Main work |
-|---|---|---|---|---|
-| 1 | Md Khalakun Nur Chy | 25-63765-3 | 30 | TODO: write main work |
-| 2 | Sabit Uzzaman | 25-63865-3 | 30 | Database design (9 tables, constraints, seed data) and SQL queries |
-| 3 | Nafiza Tababsum Mim | 25-63866-3 | 20 | TODO: write main work |
-| 4 | Mahjabin Alam | 25-63763-3 | 20 | TODO: write main work |
+| Serial | Name | Student ID | Contribution % |
+|---|---|---|---|
+| 1 | Md Khalakun Nur Chy | 25-63765-3 | 30 |
+| 2 | Sabit Uzzaman | 25-63865-3 | 30 |
+| 3 | Nafiza Tababsum Mim | 25-63866-3 | 20 |
+| 4 | Mahjabin Alam | 25-63763-3 | 20 |
 
 ## Key Features
 
