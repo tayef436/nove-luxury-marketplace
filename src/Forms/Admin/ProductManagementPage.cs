@@ -73,11 +73,11 @@ namespace Nove.Forms.AdminArea
 
         private int _selectedId;
 
-        private void ClearErrors()
-        {
-            Ui.SetError(txtName, errName, null); Ui.SetError(txtPrice, errPrice, null); Ui.SetError(txtStock, errStock, null);
-        }
-
+       private void ClearErrors()
+{
+    Ui.SetError(txtName, errName, null); Ui.SetError(txtPrice, errPrice, null);
+    Ui.SetError(txtStock, errStock, null); Ui.SetError(txtMin, errStock, null);
+}
         private void ClearForm()
         {
             _selectedId = 0;
